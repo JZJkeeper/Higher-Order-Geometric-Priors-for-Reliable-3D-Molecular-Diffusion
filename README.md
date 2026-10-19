@@ -1,27 +1,14 @@
 # EDM-BG: E(3) Equivariant Diffusion Model for 3D Molecule Generation with Bond Graph
 
-![overview](equivariant_diffusion/overview.png)
+<!-- ![overview](equivariant_diffusion/overview.png) -->
 
 This repository is an extension of the official EDM (Equivariant Diffusion for Molecule Generation in 3D, Hoogeboom et al., 2022). It introduces a **Bond Graph (BG) augmented EGNN** as the dynamics module. The core idea is to keep E(3) equivariance while explicitly feeding local geometry at the chemical-bond and bond-angle level into the equivariant graph network, which improves the modelling of 3D molecular conformations.
 
-## 1. Differences from the official EDM
-
-| Module | Official EDM | EDM-BG (this repo) |
-| --- | --- | --- |
-| Edge features | Distance scalar / sin embedding only | Bond-length radial basis (Bessel RBF) + cutoff polynomial; two cutoff radii for atom-graph (6 A) and bond-graph (3 A) |
-| Angular features | None | `AngleEncoder`: Fourier expansion of the angle between two bond vectors |
-| Edge direction | None | Explicit normalized `bond_vectors`, used inside the equivariant coordinate update |
-| EGNN layers | `GCL_atom` / `EquivariantUpdate_atom` | Adds `GCL_bond` / `EquivariantUpdate_bond`; each `EGNN` layer alternates updates between **atoms** and **bonds** |
-| Force-field information | Atomic coordinates only | Two-body and three-body terms (bond length + bond angle) injected via the bond graph |
-| Evaluation | Stability / validity only | New metric: **Jensen-Shannon divergence (JSD) of bond-angle distributions**, see `eval_analyze.py` |
-
-The core implementation lives in:
+## 1. The core implementation 
 
 - `egnn/encoders.py`: geometric encoders (`RadialBessel`, `CutoffPolynomial`, `Fourier`, `AngleEncoder`, `BondEncoder`, ...).
 - `egnn/egnn_new.py`: `GCL_atom` / `GCL_bond` / `EquivariantUpdate_atom` / `EquivariantUpdate_bond` and the assembled `EGNN` module.
-- `egnn/egnn_bond_graph/`: experimental iterations during development (`egnn_old.py`, `egnn_v1.py`, `egnn_v2.py`, `egnn_v3_equiv.py`); `model_for_egnn_v1.py` exposes `EGNN_dynamics_QM9`, the dynamics wrapper used by `main_qm9.py`.
-- `train_test.py`: shared train / test / sampling routines, used by both QM9 and GEOM-Drugs.
-- `eval_analyze.py`: sampling + stability analysis + the new bond-angle JSD (`get_angles_from_tensor`, `compute_jsd`).
+
 
 ## 2. Repository layout
 
